@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* page-flip canvas sits edge-to-edge */
+.stf__parent {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.stf__wrapper {
+  margin: 0 !important;
+}
