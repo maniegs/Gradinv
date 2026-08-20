@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   DndContext,
   closestCenter,
@@ -100,7 +101,10 @@ export function EditFlipbook() {
   }, []);
 
   useEffect(() => {
-    load().finally(() => setLoading(false));
+    const timer = setTimeout(() => {
+      load().finally(() => setLoading(false));
+    }, 0);
+    return () => clearTimeout(timer);
   }, [load]);
 
   const uploadFiles = async (files: FileList | File[]) => {
@@ -205,9 +209,9 @@ export function EditFlipbook() {
         </p>
         <p className="mt-2 text-sm text-neutral-600">
           Public view:{" "}
-          <a href="/" className="underline underline-offset-2">
+          <Link href="/" className="underline underline-offset-2">
             home page
-          </a>
+          </Link>
         </p>
       </header>
 

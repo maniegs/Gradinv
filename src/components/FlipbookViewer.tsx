@@ -40,12 +40,13 @@ export function FlipbookViewer() {
   }, []);
 
   useEffect(() => {
-    bumpActivity();
+    const raf = requestAnimationFrame(bumpActivity);
     const onMove = () => bumpActivity();
     const onTouch = () => bumpActivity();
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("touchstart", onTouch);
       if (idleTimer.current) clearTimeout(idleTimer.current);

@@ -7,9 +7,15 @@ export async function GET() {
     const [manifest, meta] = await Promise.all([readManifest(), readMeta()]);
     const expired = meta?.expired === true;
     const empty = manifest.pages.length === 0;
+    const pages = expired
+      ? []
+      : manifest.pages.map((page) => ({
+          ...page,
+          url: `/api/flipbook/image/${page.id}`,
+        }));
 
     return NextResponse.json({
-      pages: expired ? [] : manifest.pages,
+      pages,
       expired,
       empty,
       expiresAt: meta?.expiresAt ?? null,

@@ -1,4 +1,4 @@
-import { head, list, put, del } from "@vercel/blob";
+import { get, list, put, del } from "@vercel/blob";
 import {
   FlipbookManifest,
   FlipbookMeta,
@@ -13,10 +13,10 @@ const defaultManifest = (): FlipbookManifest => ({ pages: [] });
 
 export async function readManifest(): Promise<FlipbookManifest> {
   try {
-    const info = await head(MANIFEST_PATHNAME);
-    const res = await fetch(info.url, { cache: "no-store" });
-    if (!res.ok) return defaultManifest();
-    return (await res.json()) as FlipbookManifest;
+    const result = await get(MANIFEST_PATHNAME, { access: "private", useCache: false });
+    if (!result) return defaultManifest();
+    const text = await new Response(result.stream).text();
+    return JSON.parse(text) as FlipbookManifest;
   } catch {
     return defaultManifest();
   }
@@ -24,7 +24,7 @@ export async function readManifest(): Promise<FlipbookManifest> {
 
 export async function writeManifest(manifest: FlipbookManifest): Promise<void> {
   await put(MANIFEST_PATHNAME, JSON.stringify(manifest), {
-    access: "public",
+    access: "private",
     addRandomSuffix: false,
     allowOverwrite: true,
     contentType: "application/json",
@@ -33,10 +33,10 @@ export async function writeManifest(manifest: FlipbookManifest): Promise<void> {
 
 export async function readMeta(): Promise<FlipbookMeta | null> {
   try {
-    const info = await head(META_PATHNAME);
-    const res = await fetch(info.url, { cache: "no-store" });
-    if (!res.ok) return null;
-    return (await res.json()) as FlipbookMeta;
+    const result = await get(META_PATHNAME, { access: "private", useCache: false });
+    if (!result) return null;
+    const text = await new Response(result.stream).text();
+    return JSON.parse(text) as FlipbookMeta;
   } catch {
     return null;
   }
@@ -44,7 +44,7 @@ export async function readMeta(): Promise<FlipbookMeta | null> {
 
 export async function writeMeta(meta: FlipbookMeta): Promise<void> {
   await put(META_PATHNAME, JSON.stringify(meta), {
-    access: "public",
+    access: "private",
     addRandomSuffix: false,
     allowOverwrite: true,
     contentType: "application/json",
@@ -65,7 +65,7 @@ export async function deleteAllFlipbookBlobs(): Promise<void> {
   do {
     const result = await list({ prefix: "flipbook/", cursor, limit: 100 });
     if (result.blobs.length > 0) {
-      await del(result.blobs.map((b) => b.url));
+      await del(result.blobs.map((b) => b.pathname));
     }
     cursor = result.hasMore ? result.cursor : undefined;
   } while (cursor);

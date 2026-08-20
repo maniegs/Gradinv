@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     const pathname = pagePathname(id, ext);
 
     const blob = await put(pathname, file, {
-      access: "public",
+      access: "private",
       addRandomSuffix: false,
       allowOverwrite: false,
       contentType: file.type,
@@ -60,7 +60,10 @@ export async function POST(request: Request) {
 
     const page = await addPage(pathname, blob.url, id);
 
-    return NextResponse.json({ page, total: manifest.pages.length + 1 });
+    return NextResponse.json({
+      page: { ...page, url: `/api/flipbook/image/${id}` },
+      total: manifest.pages.length + 1,
+    });
   } catch (error) {
     console.error("POST /api/flipbook/upload", error);
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
